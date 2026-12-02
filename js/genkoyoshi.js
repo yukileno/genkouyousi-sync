@@ -156,6 +156,8 @@ export class GenkoYoshi {
 
     setText(input) {
         this.text.setText(input);
+        // 前の本文のカーソル位置や選択範囲が、新しい本文の長さを超えないようにする。
+        this.selectState.clamp(this.text.getLength());
         return this;
     }
 
@@ -554,7 +556,7 @@ export class GenkoYoshi {
     }
 
     clear() {
-        this.text.setText("");
+        this.setText("");
         this.updateText();
     }
 }
@@ -832,6 +834,19 @@ class SelectState {
         this.origin = start;
         this.dest = end;
         this.len = end;
+        this.isSelecting = this.origin != this.dest;
+    }
+
+    /**
+     * 本文を入れかえたとき、すべての位置を新しい長さの中に収める。
+     * @param {number} len
+     */
+    clamp(len) {
+        this.origin = Math.min(this.origin, len);
+        this.dest = Math.min(this.dest, len);
+        this.prevOrigin = Math.min(this.prevOrigin, len);
+        this.prevDest = Math.min(this.prevDest, len);
+        this.len = len;
         this.isSelecting = this.origin != this.dest;
     }
 
